@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <meta name="description" content="Une veille technologique claire et pertinente pour le BTS SIO, alimentée par plusieurs médias.">
+  <title>Le Radar — Veille technologique BTS SIO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Le Radar, accueil">
+        <span class="brand-mark" aria-hidden="true">◉</span>
+        <span class="brand-name">Le Radar</span>
+        <span class="brand-sub">Veille BTS SIO</span>
+      </a>
+      <div class="topbar-right">
+        <span class="updated"><span class="live-dot"></span><span id="updated">Actualités en direct</span></span>
+        <button class="refresh" id="refresh" type="button">↻ &nbsp;Actualiser</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Catégories">
+        <p class="section-label">Ton fil</p>
+        <nav class="nav-list" id="category-nav">
+          <button class="nav-item active" data-category="all"><span class="nav-icon">▦</span>Tout le radar<span class="nav-count" id="count-all">—</span></button>
+          <button class="nav-item" data-category="releases"><span class="nav-icon">✳</span>Sorties majeures<span class="nav-count" id="count-releases">—</span></button>
+          <button class="nav-item" data-category="cyber"><span class="nav-icon">◈</span>Failles critiques<span class="nav-count" id="count-cyber">—</span></button>
+          <button class="nav-item" data-category="major"><span class="nav-icon">▣</span>Grandes actus<span class="nav-count" id="count-major">—</span></button>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="about-card">
+          <strong>Pas de bruit, que du concret</strong>
+          <p>Les sorties majeures, les vulnérabilités réellement dangereuses et les actualités qui ont un impact large.</p>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="welcome">
+          <span class="eyebrow">Le numérique, sans le bruit</span>
+          <h1>Le radar technologique</h1>
+          <p>Les grandes sorties, les failles critiques et les infos qui changent vraiment la donne.</p>
+          <div class="stats">
+            <span class="stat"><b id="article-count">—</b> actualités sélectionnées</span>
+            <span class="stat"><b id="media-count">—</b> médias différents</span>
+            <span class="stat">Mise à jour <b id="update-time">en cours…</b></span>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <label class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search" class="search" type="search" placeholder="Rechercher un sujet, un média…" aria-label="Rechercher dans les actualités">
+          </label>
+          <span class="sort-label">Trier par</span>
+          <select class="sort-select" id="sort" aria-label="Trier les actualités">
+            <option value="recent">Plus récentes</option>
+            <option value="relevant">Plus importantes</option>
+          </select>
+        </div>
+        <section class="feed" id="feed" aria-live="polite">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </section>
+      </main>
+
+      <aside class="right-rail" aria-label="À propos de la sélection">
+        <section class="rail-card">
+          <h2 class="rail-title">Le filtre du Radar</h2>
+          <div class="priority">
+            <strong>Seulement ce qui change la donne</strong>
+            Grandes sorties logicielles, failles activement exploitées et annonces qui ont un impact réel. Pas de tribunes ni de CVE mineures.
+          </div>
+        </section>
+        <section class="rail-card">
+          <h2 class="rail-title">Médias du fil</h2>
+          <div class="source-list" id="sources"><div class="source-row"><span>Chargement des sources…</span></div></div>
+        </section>
+        <section class="rail-card">
+          <h2 class="rail-title">Sujets suivis</h2>
+          <div class="legend">
+            <div class="legend-row"><span class="legend-dot green"></span>Nouveaux produits et versions majeures</div>
+            <div class="legend-row"><span class="legend-dot orange"></span>Failles critiques et exploits actifs</div>
+            <div class="legend-row"><span class="legend-dot"></span>Pannes, rachats et décisions majeures</div>
+          </div>
+        </section>
+        <p class="footer-note">Articles fournis par Google Actualités et les médias cités. Les contenus restent la propriété de leurs éditeurs.</p>
+      </aside>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
