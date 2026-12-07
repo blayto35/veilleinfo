@@ -2,17 +2,14 @@
   const categories = [
     {
       id: "releases", label: "Sorties majeures",
-      query: '("lance" OR "sortie" OR "nouvelle version" OR "available now" OR "released" OR "unveils") (Microsoft OR Apple OR Google OR OpenAI OR Nvidia OR Meta OR Samsung OR Amazon OR Mistral OR Anthropic) (Windows OR iPhone OR Android OR IA OR AI OR GPU OR logiciel OR cloud) -opinion -tribune -interview -discours when:7d',
       tag: "Sortie majeure"
     },
     {
       id: "cyber", label: "Failles critiques",
-      query: '("zero-day" OR "zero day" OR "actively exploited" OR "exploited in the wild" OR "faille critique" OR "vulnérabilité critique" OR "cyberattaque majeure" OR "massive cyberattack" OR "ransomware attack") (Microsoft OR Apple OR Google OR Cisco OR Fortinet OR Ivanti OR VMware OR Adobe OR Windows OR Android OR CERT-FR OR CISA) -opinion -tribune -discours when:7d',
       tag: "Faille / cyber critique"
     },
     {
       id: "major", label: "Grandes actus",
-      query: '("panne mondiale" OR "global outage" OR acquisition OR rachète OR "cyberattaque majeure" OR "massive data breach" OR "amende record" OR "antitrust" OR "launches new" OR "announces major") (Microsoft OR Apple OR Google OR Amazon OR Meta OR OpenAI OR Nvidia OR France OR Europe OR Cloudflare OR AWS) -opinion -tribune -éditorial -interview -discours when:7d',
       tag: "Grande actualité"
     }
   ];
@@ -40,6 +37,7 @@
   }
 
   function getPublisher(item) {
+    if (item.source) return cleanText(item.source);
     const match = (item.content_html || "").match(/<font\b[^>]*>([\s\S]*?)<\/font>/i);
     if (match) return cleanText(match[1]);
     const titleMatch = cleanText(item.title).match(/\s+[—–-]\s+([^—–-]+)$/);
@@ -199,13 +197,26 @@
     feed.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     document.getElementById("updated").textContent = "Actualisation en cours";
     document.getElementById("update-time").textContent = "en cours…";
-    const results = await Promise.allSettled(categories.map(async category => {
-      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(category.query)}&hl=fr&gl=FR&ceid=FR:fr`;
-      const apiUrl = `https://feed2json.org/convert?url=${encodeURIComponent(rssUrl)}`;
-      const response = await fetch(apiUrl);
+    let data;
+    try {
+      const response = await fetch(`news.json?updated=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      return (data.items || []).map(item => {
+      data = await response.json();
+      if (!data || !data.categories || typeof data.updatedAt !== "string" ||
+          Number.isNaN(Date.parse(data.updatedAt)) ||
+          categories.some(category => !Array.isArray(data.categories[category.id]))) {
+        throw new Error("The generated news feed has an invalid shape.");
+      }
+    } catch (error) {
+      console.error("Could not load the generated news feed.", error);
+      showError();
+      document.getElementById("updated").textContent = "Sources momentanément indisponibles";
+      document.getElementById("update-time").textContent = "indisponible";
+      return;
+    }
+
+    const articles = categories.flatMap(category => {
+      return data.categories[category.id].map(item => {
         const source = getPublisher(item);
         let title = cleanText(item.title);
         const titleLower = title.toLocaleLowerCase("fr");
@@ -227,18 +238,10 @@
         const publishedAt = new Date(article.date);
         if (!Number.isNaN(publishedAt.getTime()) && Date.now() - publishedAt.getTime() > 7 * 24 * 60 * 60 * 1000) return null;
         return isRelevant(article) ? article : null;
-      }).filter(Boolean);
-    }));
-    const successful = results.filter(result => result.status === "fulfilled");
-    const articles = successful.flatMap(result => result.value
-      .sort((a, b) => b.score - a.score || new Date(b.date) - new Date(a.date))
-      .slice(0, 8));
-    if (!successful.length) {
-      showError();
-      document.getElementById("updated").textContent = "Sources momentanément indisponibles";
-      document.getElementById("update-time").textContent = "indisponible";
-      return;
-    }
+      }).filter(Boolean)
+        .sort((a, b) => b.score - a.score || new Date(b.date) - new Date(a.date))
+        .slice(0, 8);
+    });
     const unique = new Map();
     articles.forEach(article => {
       const key = article.url || article.title;
@@ -247,12 +250,10 @@
     state.articles = [...unique.values()];
     updateSummary();
     render();
-    const now = new Date();
-    document.getElementById("updated").textContent = `Mis à jour à ${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
-    document.getElementById("update-time").textContent = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    if (successful.length < categories.length) {
-      document.getElementById("updated").textContent += ` · ${categories.length - successful.length} flux indisponible(s)`;
-    }
+    const updatedAt = new Date(data.updatedAt);
+    const updateTime = updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("updated").textContent = `Mis à jour à ${updateTime}`;
+    document.getElementById("update-time").textContent = updateTime;
   }
 
   document.getElementById("category-nav").addEventListener("click", event => {
